@@ -175,7 +175,7 @@ pub async fn spawn_listener(listener_path: &Path, ui: &UserInterface) -> Result<
             );
         }
         ui.warn(
-            "An existing listener was found for this directory, but since the daemon seems to be defunct it is being removed."
+            "An existing listener was found for this directory, but since the daemon seems to be defunct it is being removed.",
         );
         sandbox::remove_file(Path::new("/"), listener_path).unwrap_or_else(|_| {
             panic!(
@@ -216,8 +216,7 @@ pub async fn initialize_listener(
                                         document_handle_clone.clone(),
                                         id,
                                         &ui,
-                                    )
-                                    .await;
+                                    ).await;
                                 }
                             })
                         }

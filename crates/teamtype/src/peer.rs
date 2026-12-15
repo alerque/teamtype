@@ -190,7 +190,9 @@ impl ConnectionManager {
             let metadata =
                 fs::metadata(&keyfile).expect("Expected to have access to metadata of the keyfile");
 
-            ensure_private_file(keyfile.as_path()).expect("For security reasons, please make sure to set the key file to user-readable only (set the permissions to 600).");
+            ensure_private_file(keyfile.as_path()).expect(
+                "For security reasons, please make sure to set the key file to user-readable only (set the permissions to 600).",
+            );
 
             assert!(
                 metadata.len() == 64,
@@ -319,8 +321,7 @@ impl EndpointActor {
                             document_handle_clone,
                             conn,
                             PeerAuth::YourPassphrase(secret_address.passphrase.clone()),
-                        )
-                        .await
+                        ).await
                         {
                             debug!("Error while handling a peer: {:?}", err);
                         }
@@ -411,8 +412,7 @@ impl EndpointActor {
                     document_handle_clone,
                     conn,
                     PeerAuth::MyPassphrase(my_passphrase_clone),
-                )
-                .await
+                ).await
                 {
                     ui.warn(&format!("Incoming connection failed: {err}"));
                 }

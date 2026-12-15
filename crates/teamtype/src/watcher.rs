@@ -65,8 +65,7 @@ impl Watcher {
                     .await
                     .expect("Unable to send over mpsc channel from file watcher");
             });
-        })
-        .expect("Could not construct watcher");
+        }).expect("Could not construct watcher");
 
         watcher
             .watch(&project_dir, RecursiveMode::Recursive)

@@ -72,7 +72,7 @@ pub async fn run_daemon(config: Config, init_doc: bool, ui: &UserInterface) -> R
     if !persist {
         // TODO: drop .teamtype/doc here? Would that be rude?
         ui.log(
-            "Detected a Git remote: Assuming a pair-programming use-case and starting a new history."
+            "Detected a Git remote: Assuming a pair-programming use-case and starting a new history.",
         );
     }
 
@@ -319,8 +319,7 @@ impl DocumentActor {
                                 sandbox::remove_file(
                                     &self.project_dir,
                                     &self.absolute_path_for_file_path(&file_path),
-                                )
-                                .unwrap_or_else(|err| {
+                                ).unwrap_or_else(|err| {
                                     self.ui
                                         .warn(&format!("Failed to remove file {file_path}: {err}"));
                                 });
@@ -395,7 +394,7 @@ impl DocumentActor {
 
                 if response_tx.send((peer_state, message)).is_err() {
                     self.ui.warn(
-                        "Failed to send peer state and sync message in response to GenerateSyncMessage."
+                        "Failed to send peer state and sync message in response to GenerateSyncMessage.",
                     );
                 }
             }
@@ -492,8 +491,7 @@ impl DocumentActor {
                                 id: Some(id),
                                 error,
                             }),
-                        )
-                        .await;
+                        ).await;
                     }
                     Ok(messages) => {
                         self.send_to_editor_client(
@@ -502,14 +500,12 @@ impl DocumentActor {
                                 id,
                                 result: "success".into(),
                             }),
-                        )
-                        .await;
+                        ).await;
                         for message in messages {
                             self.send_to_editor_client(
                                 &editor_id,
                                 OutgoingMessage::Notification(message),
-                            )
-                            .await;
+                            ).await;
                         }
                     }
                 }
@@ -710,25 +706,22 @@ impl DocumentActor {
                     }
                 }
                 Err(e) => {
-                    self.ui.warn(&format!(
-                        "Failed to read file '{}': {e}",
-                        file_path.display()
-                    ));
+                    self.ui.warn(
+                        &format!("Failed to read file '{}': {e}", file_path.display()),
+                    );
                 }
             }
         }
 
         for relative_file_path in self.crdt_doc.files() {
             let absolute_file_path = self.absolute_path_for_file_path(&relative_file_path);
-            if !sandbox::exists(&self.project_dir, &absolute_file_path)
-                .expect(
-                    "Should have been able to check for file existence while reading current directory content"
-                )
-                && self.owns(&relative_file_path)
+            if !sandbox::exists(&self.project_dir, &absolute_file_path).expect(
+                "Should have been able to check for file existence while reading current directory content",
+            ) && self.owns(&relative_file_path)
             {
                 self.ui.warn(&format!(
-                        "File {relative_file_path} exists in the CRDT, but not on disk. Deleting from CRDT."
-                    ));
+                    "File {relative_file_path} exists in the CRDT, but not on disk. Deleting from CRDT."
+                ));
                 self.remove_file(&relative_file_path);
             }
         }
@@ -795,7 +788,9 @@ impl DocumentActor {
                 self.write_file(file_path);
             }
             ComponentMessage::Edit { file_path, delta } => {
-                self.crdt_doc.apply_delta_to_doc(delta, file_path).expect("Failed to apply delta to document while handling edit ComponentMessage. Probably the delta doesn't fit the document content.");
+                self.crdt_doc.apply_delta_to_doc(delta, file_path).expect(
+                    "Failed to apply delta to document while handling edit ComponentMessage. Probably the delta doesn't fit the document content.",
+                );
                 let _ = self.doc_changed_ping_tx.send(());
                 self.write_file(file_path);
             }
@@ -870,11 +865,8 @@ impl DocumentActor {
         let messages_to_editor = self.process_in_editor(editor_id, vec![message.clone()]);
 
         for message_to_editor in messages_to_editor {
-            self.send_to_editor_client(
-                &editor_id,
-                OutgoingMessage::Notification(message_to_editor),
-            )
-            .await;
+            self.send_to_editor_client(&editor_id, OutgoingMessage::Notification(message_to_editor))
+                .await;
         }
     }
 
@@ -902,8 +894,7 @@ impl DocumentActor {
                 cursor_id,
                 cursor_state,
             },
-        )
-        .await;
+        ).await;
     }
 
     async fn maybe_delete_cursor_position(&mut self, cursor_id: &CursorId) {

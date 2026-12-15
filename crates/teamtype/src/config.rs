@@ -211,14 +211,13 @@ impl Config {
                             .expect("Failed to parse config parameter `emit_join_code` as bool")
                     }),
             emit_secret_address: config_cli.emit_secret_address
-                || general_section.get("emit_secret_address").map_or(
-                    EMIT_SECRET_ADDRESS_DEFAULT,
-                    |esa| {
+                || general_section
+                    .get("emit_secret_address")
+                    .map_or(EMIT_SECRET_ADDRESS_DEFAULT, |esa| {
                         esa.parse().expect(
                             "Failed to parse config parameter `emit_secret_address` as bool",
                         )
-                    },
-                ),
+                    }),
             magic_wormhole_relay: config_cli.magic_wormhole_relay.or_else(|| {
                 general_section
                     .get("magic_wormhole_relay")
@@ -258,12 +257,13 @@ impl Config {
         let resolved_config = if let Some(peer) = self.peer.clone()
             && let Peer::JoinCode(ref join_code) = peer
         {
-            let secret_address =
-                get_secret_address_from_wormhole(join_code, self.magic_wormhole_relay.clone(), ui)
-                    .await
-                    .context(
-                        "Failed to retrieve secret address, was this join code already used?",
-                    )?;
+            let secret_address = get_secret_address_from_wormhole(
+                join_code,
+                self.magic_wormhole_relay.clone(),
+                ui,
+            )
+            .await
+            .context("Failed to retrieve secret address, was this join code already used?")?;
             ui.log("Derived peer from join code. Storing in config (overwriting previous config).");
             let config_file = self.config_file();
             store_peer_in_config(&self.project_dir, &config_file, &secret_address, ui)?;
@@ -294,10 +294,9 @@ fn store_peer_in_config(
     peer: &str,
     ui: &UserInterface,
 ) -> Result<()> {
-    ui.log(&format!(
-        "Storing peer's address in {}",
-        config_file.display()
-    ));
+    ui.log(
+        &format!("Storing peer's address in {}", config_file.display()),
+    );
 
     let content = format!("peer={peer}\n");
     sandbox::write_file(project_dir, config_file, content.as_bytes())
@@ -396,18 +395,22 @@ fn get_git_username(project_dir: &ProjectDir) -> Option<String> {
 }
 
 fn local_git_username(project_dir: &ProjectDir) -> Result<String> {
-    Ok(find_git_repo(project_dir)?
-        .config()?
-        .snapshot()?
-        .get_str("user.name")?
-        .to_string())
+    Ok(
+        find_git_repo(project_dir)?
+            .config()?
+            .snapshot()?
+            .get_str("user.name")?
+            .to_string(),
+    )
 }
 
 fn global_git_username() -> Result<String> {
-    Ok(GitConfig::open_default()?
-        .snapshot()?
-        .get_str("user.name")?
-        .to_string())
+    Ok(
+        GitConfig::open_default()?
+            .snapshot()?
+            .get_str("user.name")?
+            .to_string(),
+    )
 }
 
 #[cfg(test)]

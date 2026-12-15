@@ -101,7 +101,12 @@ impl OTServer {
         self.editor_queue.push(delta.clone().into());
         self.daemon_revision += 1;
         // Use "previous" content to transform into editor text delta.
-        let editor_delta = EditorTextDelta::try_from_delta(delta.clone(), &self.current_content).context("Failed to convert delta to editor delta, under the given content. Was the edit invalid?")?;
+        let editor_delta = EditorTextDelta::try_from_delta(
+            delta.clone(),
+            &self.current_content,
+        ).context(
+            "Failed to convert delta to editor delta, under the given content. Was the edit invalid?",
+        )?;
         self.current_content = Self::force_apply(&self.current_content, delta.clone().into());
 
         // We assume that the editor is up-to-date, and send the operation to it.
@@ -161,8 +166,7 @@ impl OTServer {
         let rev_delta = RevisionedTextDelta::try_from_rev_ed_delta(
             rev_editor_delta,
             &self.last_confirmed_editor_content,
-        )
-        .context(
+        ).context(
             "The edit received from the editor has a range that doesn't fit the current content",
         )?;
         op_seq = rev_delta.delta.into();
@@ -187,11 +191,12 @@ impl OTServer {
         let mut document = self.last_confirmed_editor_content.clone();
         for editor_op in &self.editor_queue {
             let delta: TextDelta = editor_op.clone().into();
-            let ed_delta = EditorTextDelta::try_from_delta(delta, &document).expect("It should always be possible to convert delta to editor delta when calculating edits to send to editor in OT Server");
-            to_editor.push(RevisionedEditorTextDelta::new(
-                self.editor_revision,
-                ed_delta,
-            ));
+            let ed_delta = EditorTextDelta::try_from_delta(delta, &document).expect(
+                "It should always be possible to convert delta to editor delta when calculating edits to send to editor in OT Server",
+            );
+            to_editor.push(
+                RevisionedEditorTextDelta::new(self.editor_revision, ed_delta),
+            );
 
             //debug!("Applying unconfirmed operation from editor queue {:#?} to last confirmed editor content {:?}", &editor_op, &document);
             document = Self::force_apply(&document, editor_op.clone());
@@ -211,7 +216,9 @@ impl OTServer {
             op_seq.retain((doc_chars - op_seq.base_len()) as u64);
         }
         op_seq.apply(document).unwrap_or_else(|_| {
-            panic!("Could not apply operation {op_seq:?} to string with length {doc_chars} ('{document:?}')")
+            panic!(
+                "Could not apply operation {op_seq:?} to string with length {doc_chars} ('{document:?}')"
+            )
         })
     }
 }
@@ -323,11 +330,11 @@ mod tests {
                     insert(1, "x").into(),
                     insert(3, "y").into(),
                     insert(3, "z").into(),
-                    compose(delete(1, 2), delete(2, 2)).into()
+                    compose(delete(1, 2), delete(2, 2)).into(),
                 ]
             );
 
-            assert_eq!(ot_server.editor_queue, vec![insert(1, "z").into(),]);
+            assert_eq!(ot_server.editor_queue, vec![insert(1, "z").into()]);
             assert_eq!(ot_server.last_confirmed_editor_content, "hlo");
 
             // Note: We're not testing some of the returned values.
@@ -356,12 +363,9 @@ mod tests {
                 .apply_crdt_change(&insert(0, "Let's say\nthis could be\na poem."))
                 .unwrap();
             ot_server
-                .apply_editor_operation(rev_ed_delta_single(
-                    ot_server.daemon_revision,
-                    (0, 0),
-                    (0, 0),
-                    "THE POEM\n",
-                ))
+                .apply_editor_operation(
+                    rev_ed_delta_single(ot_server.daemon_revision, (0, 0), (0, 0), "THE POEM\n"),
+                )
                 .unwrap();
 
             assert_eq!(
@@ -596,7 +600,7 @@ mod tests {
                     Operation::Retain(1),
                     Operation::Delete(1),
                     Operation::Retain(1),
-                    Operation::Delete(1)
+                    Operation::Delete(1),
                 ]
             );
 
@@ -611,7 +615,7 @@ mod tests {
                 vec![
                     Operation::Retain(2),
                     Operation::Insert("x".to_string()),
-                    Operation::Retain(2)
+                    Operation::Retain(2),
                 ]
             );
             assert_eq!(
@@ -619,7 +623,7 @@ mod tests {
                 vec![
                     Operation::Retain(3),
                     Operation::Insert("y".to_string()),
-                    Operation::Retain(1)
+                    Operation::Retain(1),
                 ]
             );
         }

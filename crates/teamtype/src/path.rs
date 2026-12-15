@@ -111,13 +111,15 @@ impl RelativePath {
         let canonicalized_base = absolute_and_canonicalized(project_dir)?;
         let canonicalized_path = absolute_and_canonicalized(&path.0)?;
 
-        let relative_path = canonicalized_path.strip_prefix(&canonicalized_base).with_context(|| {
-            format!(
-                "The path '{}' is not in the shared directory '{}'. Your plugin probably doesn't support opening files from multiple Teamtype directories.",
-                canonicalized_path.display(),
-                canonicalized_base.display(),
-            )
-        })?;
+        let relative_path = canonicalized_path
+            .strip_prefix(&canonicalized_base)
+            .with_context(|| {
+                format!(
+                    "The path '{}' is not in the shared directory '{}'. Your plugin probably doesn't support opening files from multiple Teamtype directories.",
+                    canonicalized_path.display(),
+                    canonicalized_base.display(),
+                )
+            })?;
 
         if relative_path.iter().count() == 0 {
             bail!("project_dir was equal to path when computing relative path");
@@ -185,7 +187,7 @@ mod test {
         let project_dir = Path::new("/an/absolute/path");
         let path = AbsolutePath::try_from("/a/very/different/path").unwrap();
 
-        assert!(RelativePath::try_from_absolute(project_dir, &path,).is_err());
+        assert!(RelativePath::try_from_absolute(project_dir, &path).is_err());
     }
 
     #[test]
@@ -193,7 +195,7 @@ mod test {
         let project_dir = Path::new("/an/absolute/path");
         let path = AbsolutePath::try_from("/an/absolute/path2/file").unwrap();
 
-        assert!(RelativePath::try_from_absolute(project_dir, &path,).is_err());
+        assert!(RelativePath::try_from_absolute(project_dir, &path).is_err());
     }
 
     #[test]
@@ -201,7 +203,7 @@ mod test {
         let project_dir = Path::new("/an/absolute/path");
         let path = AbsolutePath::try_from("/an/absolute/path").unwrap();
 
-        assert!(RelativePath::try_from_absolute(project_dir, &path,).is_err());
+        assert!(RelativePath::try_from_absolute(project_dir, &path).is_err());
     }
 
     #[test]

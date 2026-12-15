@@ -63,20 +63,24 @@ impl EditorConnection {
         match message {
             ComponentMessage::Edit { file_path, delta } => {
                 // Fall back to empty Vec (=do nothing), if we don't have the file open.
-                self.ot_servers.get_mut(file_path).map_or_else(Vec::new, |ot_server| {
-                    debug!("Applying incoming CRDT patch for {file_path}");
-                    let rev_text_delta_for_editor = ot_server.apply_crdt_change(delta).expect("Failed to apply delta originating from another component to OT Server. Probably the delta is invalid.");
+                self.ot_servers
+                    .get_mut(file_path)
+                    .map_or_else(Vec::new, |ot_server| {
+                        debug!("Applying incoming CRDT patch for {file_path}");
+                        let rev_text_delta_for_editor = ot_server.apply_crdt_change(delta).expect(
+                            "Failed to apply delta originating from another component to OT Server. Probably the delta is invalid.",
+                        );
 
-                    let uri = AbsolutePath::from_parts(&self.project_dir, file_path)
-                        .expect("Should be able to construct absolute URI")
-                        .to_file_uri();
+                        let uri = AbsolutePath::from_parts(&self.project_dir, file_path)
+                            .expect("Should be able to construct absolute URI")
+                            .to_file_uri();
 
-                    vec![EditorProtocolMessageToEditor::Edit {
-                        uri: uri.to_string(),
-                        delta: rev_text_delta_for_editor.delta,
-                        revision: rev_text_delta_for_editor.revision,
-                    }]
-                })
+                        vec![EditorProtocolMessageToEditor::Edit {
+                            uri: uri.to_string(),
+                            delta: rev_text_delta_for_editor.delta,
+                            revision: rev_text_delta_for_editor.revision,
+                        }]
+                    })
             }
             ComponentMessage::Cursor {
                 cursor_id,
@@ -217,7 +221,8 @@ impl EditorConnection {
                         code: -1,
                         message: "Invalid edit".into(),
                         data: Some(
-                            "This edit can not be applied to the current document content. This is probably a bug in the editor plugin.".into(),
+                            "This edit can not be applied to the current document content. This is probably a bug in the editor plugin."
+                                .into(),
                         ),
                     });
                 };
@@ -286,11 +291,10 @@ mod tests {
         let mut editor_connection =
             EditorConnection::new("1".to_string(), project_dir, VcsMode::Ignore, username);
 
-        let result =
-            editor_connection.message_from_editor(&EditorProtocolMessageFromEditor::Open {
-                uri: "file:///foobar/file".to_string(),
-                content: String::new(),
-            });
+        let result = editor_connection.message_from_editor(&EditorProtocolMessageFromEditor::Open {
+            uri: "file:///foobar/file".to_string(),
+            content: String::new(),
+        });
 
         assert!(result.is_err());
     }
@@ -308,11 +312,10 @@ mod tests {
             EditorConnection::new("1".to_string(), project_dir, VcsMode::Ignore, username);
 
         // Editor opens the file.
-        let result =
-            editor_connection.message_from_editor(&EditorProtocolMessageFromEditor::Open {
-                uri: format!("file://{}", file.display()),
-                content: "initial content".to_string(),
-            });
+        let result = editor_connection.message_from_editor(&EditorProtocolMessageFromEditor::Open {
+            uri: format!("file://{}", file.display()),
+            content: "initial content".to_string(),
+        });
         assert_eq!(
             result,
             Ok((
@@ -320,7 +323,7 @@ mod tests {
                     file_path: RelativePath::new("file"),
                     content: "initial content".to_string(),
                 },
-                vec![]
+                vec![],
             ))
         );
 
@@ -335,24 +338,23 @@ mod tests {
             vec![EditorProtocolMessageToEditor::Edit {
                 uri: format!("file://{}", file.display()),
                 revision: 0,
-                delta: ed_delta_single((0, 1), (0, 1), "x")
+                delta: ed_delta_single((0, 1), (0, 1), "x"),
             }]
         );
 
         // Editor sends an edit.
-        let result =
-            editor_connection.message_from_editor(&EditorProtocolMessageFromEditor::Edit {
-                uri: format!("file://{}", file.display()),
-                revision: 0,
-                delta: ed_delta_single((0, 3), (0, 3), "y"),
-            });
+        let result = editor_connection.message_from_editor(&EditorProtocolMessageFromEditor::Edit {
+            uri: format!("file://{}", file.display()),
+            revision: 0,
+            delta: ed_delta_single((0, 3), (0, 3), "y"),
+        });
         let (inside_message, messages_to_editor) = result.unwrap();
         let delta = insert(4, "y"); // Position gets transformed!
         assert_eq!(
             inside_message,
             ComponentMessage::Edit {
                 file_path: RelativePath::new("file"),
-                delta
+                delta,
             }
         );
         assert_eq!(
@@ -360,8 +362,8 @@ mod tests {
             vec![EditorProtocolMessageToEditor::Edit {
                 uri: format!("file://{}", file.display()),
                 revision: 1,
-                delta: ed_delta_single((0, 1), (0, 1), "x") // Delta is still the
-                                                            // same.
+                delta: ed_delta_single((0, 1), (0, 1), "x"), // Delta is still the
+                // same.
             }]
         );
     }

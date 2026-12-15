@@ -29,17 +29,16 @@ pub fn parse_join_config(cli: Cli, ui: &UserInterface) -> Result<Config> {
     let project_dir = resolve_directory(&cli)?;
     if let Commands::Join {
         join_code,
-        shared_flags:
-            ShareJoinFlags {
-                magic_wormhole_relay,
-                iroh_relay,
-                iroh_dns_domain,
-                iroh_dns_server,
-                iroh_pkarr_relay,
-                sync_vcs,
-                username,
-                ..
-            },
+        shared_flags: ShareJoinFlags {
+            magic_wormhole_relay,
+            iroh_relay,
+            iroh_dns_domain,
+            iroh_dns_server,
+            iroh_pkarr_relay,
+            sync_vcs,
+            username,
+            ..
+        },
         ..
     } = cli.command
     {
@@ -67,17 +66,16 @@ pub fn parse_share_config(cli: Cli, ui: &UserInterface) -> Result<Config> {
     let project_dir = resolve_directory(&cli)?;
     if let Commands::Share {
         no_join_code,
-        shared_flags:
-            ShareJoinFlags {
-                magic_wormhole_relay,
-                iroh_relay,
-                iroh_dns_domain,
-                iroh_dns_server,
-                iroh_pkarr_relay,
-                sync_vcs,
-                username,
-                ..
-            },
+        shared_flags: ShareJoinFlags {
+            magic_wormhole_relay,
+            iroh_relay,
+            iroh_dns_domain,
+            iroh_dns_server,
+            iroh_pkarr_relay,
+            sync_vcs,
+            username,
+            ..
+        },
         show_secret_address,
         ..
     } = cli.command
@@ -118,19 +116,17 @@ fn from_sync_vcs_flag(sync_vcs: bool) -> VcsMode {
 fn resolve_directory(cli: &Cli) -> Result<ProjectDir> {
     match cli.command {
         Commands::Share {
-            shared_flags:
-                ShareJoinFlags {
-                    temporary_directory,
-                    ..
-                },
+            shared_flags: ShareJoinFlags {
+                temporary_directory,
+                ..
+            },
             ..
         }
         | Commands::Join {
-            shared_flags:
-                ShareJoinFlags {
-                    temporary_directory,
-                    ..
-                },
+            shared_flags: ShareJoinFlags {
+                temporary_directory,
+                ..
+            },
             ..
         } => {
             if temporary_directory {

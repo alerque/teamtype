@@ -47,8 +47,8 @@ pub async fn put_secret_address_into_wormhole(
                     MailboxConnection::create_with_password(config.clone(), password).await
                 else {
                     ui.warn(&format!(
-                            "Failed to register a new join code via Magic Wormhole. Automatic retry in {NETWORK_RETRY:?}. Peers who joined before can still re-connect without a code.",
-                        ));
+                        "Failed to register a new join code via Magic Wormhole. Automatic retry in {NETWORK_RETRY:?}. Peers who joined before can still re-connect without a code.",
+                    ));
                     sleep(NETWORK_RETRY).await;
                     continue;
                 };

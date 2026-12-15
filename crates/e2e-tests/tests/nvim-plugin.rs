@@ -90,8 +90,7 @@ async fn nvim_processes_deltas_correctly() {
             replace_ed((0, 3), (0, 4), ""),
         ],
         "baaas",
-    )
-    .await;
+    ).await;
 
     // typos:ignore-next-line
     assert_nvim_deltas_yield_content("ba\nna\nnas", vec![replace_ed((0, 1), (2, 1), "")], "bas")
@@ -101,15 +100,13 @@ async fn nvim_processes_deltas_correctly() {
         "hi\n",
         vec![replace_ed((1, 0), (1, 0), "there\n")],
         "hi\nthere\n",
-    )
-    .await;
+    ).await;
 
     assert_nvim_deltas_yield_content(
         "hi\n",
         vec![replace_ed((1, 0), (1, 0), "there\n\n")],
         "hi\nthere\n\n",
-    )
-    .await;
+    ).await;
 
     assert_nvim_deltas_yield_content("hi\n", vec![replace_ed((1, 0), (1, 0), "\n")], "hi\n\n")
         .await;
@@ -121,37 +118,47 @@ async fn assert_nvim_input_yields_replacements(
     mut expected_replacements: Vec<EditorTextOp>,
 ) {
     timeout(Duration::from_secs(5), async {
-                let (nvim, _test_file, mut listener, _project_dir) = Neovim::new_teamtype_enabled(initial_content).await;
-                listener.acknowledge_open().await;
+        let (nvim, _test_file, mut listener, _project_dir) =
+            Neovim::new_teamtype_enabled(initial_content).await;
+        listener.acknowledge_open().await;
 
-                {
-                    let input = input.to_string();
-                    tokio::spawn(async move {
-                        nvim.input(&input).await;
-                    });
-                }
-
-                // Note: This doesn't check whether there are more replacements pending than the
-                // expected ones.
-                while !expected_replacements.is_empty() {
-                    let msg = listener.recv().await;
-                    let message: IncomingMessage = serde_json::from_str(&msg.to_string())
-                        .expect("Could not parse EditorProtocolMessage");
-                    let IncomingMessage::Request{
-                        payload: EditorProtocolMessageFromEditor::Edit{ delta, ..},
-                        ..
-                    } = message else {continue;};
-                    let expected_replacement = expected_replacements.remove(0);
-                    let operations = delta.0;
-                    assert_eq!(vec![expected_replacement], operations, "Different replacements when applying input '{}' to content '{:?}'", input, initial_content);
-                }
-            })
-            .await
-            .unwrap_or_else(|_| {
-                panic!(
-                    "Nvim test for input '{input}' on '{initial_content:?}' timed out. Maybe increase timeout to make sure nvim started fast enough. We probably received too few messages?"
-                )
+        {
+            let input = input.to_string();
+            tokio::spawn(async move {
+                nvim.input(&input).await;
             });
+        }
+
+        // Note: This doesn't check whether there are more replacements pending than the
+        // expected ones.
+        while !expected_replacements.is_empty() {
+            let msg = listener.recv().await;
+            let message: IncomingMessage = serde_json::from_str(&msg.to_string())
+                .expect("Could not parse EditorProtocolMessage");
+            let IncomingMessage::Request {
+                payload: EditorProtocolMessageFromEditor::Edit { delta, .. },
+                ..
+            } = message
+            else {
+                continue;
+            };
+            let expected_replacement = expected_replacements.remove(0);
+            let operations = delta.0;
+            assert_eq!(
+                vec![expected_replacement],
+                operations,
+                "Different replacements when applying input '{}' to content '{:?}'",
+                input,
+                initial_content
+            );
+        }
+    })
+    .await
+    .unwrap_or_else(|_| {
+        panic!(
+            "Nvim test for input '{input}' on '{initial_content:?}' timed out. Maybe increase timeout to make sure nvim started fast enough. We probably received too few messages?"
+        )
+    });
 }
 
 #[tokio::test]
@@ -180,8 +187,7 @@ async fn nvim_sends_correct_delta() {
         "    a\n",
         "O",
         vec![replace_ed((0, 0), (0, 0), "    \n")],
-    )
-    .await;
+    ).await;
     assert_nvim_input_yields_replacements("a\nb\n", "dd", vec![replace_ed((0, 0), (1, 0), "")])
         .await;
     assert_nvim_input_yields_replacements("a\nb\n", "jdd", vec![replace_ed((1, 0), (2, 0), "")])
@@ -202,8 +208,7 @@ async fn nvim_sends_correct_delta() {
             replace_ed((0, 0), (0, 0), "a"),
             replace_ed((0, 0), (0, 1), ""),
         ],
-    )
-    .await;
+    ).await;
 
     assert_nvim_input_yields_replacements("", "i<CR>", vec![replace_ed((0, 0), (0, 0), "\n")])
         .await;
@@ -214,8 +219,7 @@ async fn nvim_sends_correct_delta() {
             replace_ed((0, 0), (0, 0), "\n"),
             replace_ed((1, 0), (1, 0), "i"),
         ],
-    )
-    .await;
+    ).await;
     assert_nvim_input_yields_replacements(
         "",
         "ia<CR>a",
@@ -224,15 +228,13 @@ async fn nvim_sends_correct_delta() {
             replace_ed((0, 1), (0, 1), "\n"),
             replace_ed((1, 0), (1, 0), "a"),
         ],
-    )
-    .await;
+    ).await;
 
     assert_nvim_input_yields_replacements(
         "a\n",
         ":s/a/b<CR>",
         vec![replace_ed((0, 0), (0, 1), "b")],
-    )
-    .await;
+    ).await;
 
     assert_nvim_input_yields_replacements(
         "",
@@ -241,8 +243,7 @@ async fn nvim_sends_correct_delta() {
             replace_ed((0, 0), (0, 0), "\n"),
             replace_ed((0, 0), (1, 0), ""),
         ],
-    )
-    .await;
+    ).await;
 
     assert_nvim_input_yields_replacements("a\nbcd", "ggdG", vec![replace_ed((0, 0), (1, 3), "")])
         .await;
@@ -256,8 +257,7 @@ async fn nvim_sends_correct_delta() {
             replace_ed((1, 0), (1, 0), "\n"), // d: "x\n\n"
             replace_ed((1, 0), (2, 0), ""),
         ],
-    )
-    .await;
+    ).await;
 
     assert_nvim_input_yields_replacements(
         "hello\nworld\n",
@@ -268,8 +268,7 @@ async fn nvim_sends_correct_delta() {
             replace_ed((0, 2), (0, 2), "ld"),
             replace_ed((1, 0), (2, 0), ""), // d: ld\n
         ],
-    )
-    .await;
+    ).await;
 
     assert_nvim_input_yields_replacements(
         "",
@@ -278,8 +277,7 @@ async fn nvim_sends_correct_delta() {
             replace_ed((0, 0), (0, 0), "\n"),
             replace_ed((1, 0), (1, 0), "x"),
         ],
-    )
-    .await;
+    ).await;
 
     assert_nvim_input_yields_replacements(
         "a\n",
@@ -288,8 +286,7 @@ async fn nvim_sends_correct_delta() {
             replace_ed((0, 0), (0, 1), ""), // 'eol' is still on, so we keep the newline.
             replace_ed((1, 0), (1, 0), "\n"),
         ],
-    )
-    .await;
+    ).await;
 
     assert_nvim_input_yields_replacements("a\n", "o", vec![replace_ed((1, 0), (1, 0), "\n")]).await;
 
@@ -311,8 +308,7 @@ async fn nvim_sends_correct_delta() {
         "a\n🥕\n",
         "jyyp",
         vec![replace_ed((2, 0), (2, 0), "🥕\n")],
-    )
-    .await;
+    ).await;
 
     assert_nvim_input_yields_replacements("a", "o", vec![replace_ed((0, 1), (0, 1), "\n")]).await;
 
@@ -320,15 +316,10 @@ async fn nvim_sends_correct_delta() {
         "eins\ntwo\n",
         "jo",
         vec![replace_ed((2, 0), (2, 0), "\n")],
-    )
-    .await;
+    ).await;
 
-    assert_nvim_input_yields_replacements(
-        "eins\ntwo",
-        "jo",
-        vec![replace_ed((1, 3), (1, 3), "\n")],
-    )
-    .await;
+    assert_nvim_input_yields_replacements("eins\ntwo", "jo", vec![replace_ed((1, 3), (1, 3), "\n")])
+        .await;
 
     // Tests where Neovim behaves a bit weirdly.
 
@@ -340,8 +331,7 @@ async fn nvim_sends_correct_delta() {
             replace_ed((0, 1), (0, 1), " b"),
             replace_ed((1, 0), (2, 0), ""),
         ],
-    )
-    .await;
+    ).await;
 
     assert_nvim_input_yields_replacements(
         "a\nb",
@@ -350,24 +340,21 @@ async fn nvim_sends_correct_delta() {
             replace_ed((0, 1), (0, 1), " b"),
             replace_ed((0, 3), (1, 1), ""),
         ],
-    )
-    .await;
+    ).await;
 
     // Visual on multiple lines.
     assert_nvim_input_yields_replacements(
         "abc\nde\nf\n",
         "jVjd",
         vec![replace_ed((1, 0), (3, 0), "")],
-    )
-    .await;
+    ).await;
 
     // Same test without eol.
     assert_nvim_input_yields_replacements(
         "abc\nde\nf",
         "jVjd",
         vec![replace_ed((0, 3), (2, 1), "")],
-    )
-    .await;
+    ).await;
 
     // Delete stuff down to a single line when 'eol' is on.
     assert_nvim_input_yields_replacements("\n\n", "ggdG", vec![replace_ed((1, 0), (2, 0), "")])
@@ -384,6 +371,5 @@ async fn nvim_sends_correct_delta() {
             replace_ed((0, 1), (0, 1), "\n"),
             replace_ed((1, 0), (1, 0), "\nx"),
         ],
-    )
-    .await;
+    ).await;
 }

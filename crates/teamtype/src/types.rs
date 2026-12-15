@@ -960,13 +960,13 @@ mod tests {
                 Position::try_from_offset(0, "hallo,\nneue\nwelt").unwrap(),
                 Position {
                     line: 0,
-                    character: 0
+                    character: 0,
                 }
             );
             assert_eq!(
                 Position {
                     line: 0,
-                    character: 0
+                    character: 0,
                 }
                 .try_to_offset("hallo,\nneue\nwelt")
                 .unwrap(),
@@ -980,20 +980,20 @@ mod tests {
                 Position::try_from_offset(3, "hallo,\nneue\nwelt").unwrap(),
                 Position {
                     line: 0,
-                    character: 3
+                    character: 3,
                 }
             );
             assert_eq!(
                 Position::try_from_offset(3, "h🥕llo,\nneue\nwelt").unwrap(),
                 Position {
                     line: 0,
-                    character: 3
+                    character: 3,
                 }
             );
             assert_eq!(
                 Position {
                     line: 0,
-                    character: 3
+                    character: 3,
                 }
                 .try_to_offset("hallo,\nneue\nwelt")
                 .unwrap(),
@@ -1002,7 +1002,7 @@ mod tests {
             assert_eq!(
                 Position {
                     line: 0,
-                    character: 3
+                    character: 3,
                 }
                 .try_to_offset("h🥕llo,\nneue\nwelt")
                 .unwrap(),
@@ -1011,7 +1011,7 @@ mod tests {
             assert_eq!(
                 Position {
                     line: 0,
-                    character: 6
+                    character: 6,
                 }
                 .try_to_offset("h🥕llo,\nneue\nwelt")
                 .unwrap(),
@@ -1025,41 +1025,41 @@ mod tests {
                 Position::try_from_offset(7, "hallo,\nneue\nwelt").unwrap(),
                 Position {
                     line: 1,
-                    character: 0
+                    character: 0,
                 }
             );
             assert_eq!(
                 Position::try_from_offset(7, "h🥕llo,\nneue\nwelt").unwrap(),
                 Position {
                     line: 1,
-                    character: 0
+                    character: 0,
                 }
             );
             assert_eq!(
                 Position::try_from_offset(9, "hallo,\nneue\nwelt").unwrap(),
                 Position {
                     line: 1,
-                    character: 2
+                    character: 2,
                 }
             );
             assert_eq!(
                 Position::try_from_offset(9, "h🥕llo,\nneue\nwelt").unwrap(),
                 Position {
                     line: 1,
-                    character: 2
+                    character: 2,
                 }
             );
             assert_eq!(
                 Position::try_from_offset(11, "h🥕llo,\nneue\nwelt").unwrap(),
                 Position {
                     line: 1,
-                    character: 4
+                    character: 4,
                 }
             );
             assert_eq!(
                 Position {
                     line: 1,
-                    character: 0
+                    character: 0,
                 }
                 .try_to_offset("hallo,\nneue\nwelt")
                 .unwrap(),
@@ -1068,7 +1068,7 @@ mod tests {
             assert_eq!(
                 Position {
                     line: 1,
-                    character: 0
+                    character: 0,
                 }
                 .try_to_offset("h🥕llo,\nneue\nwelt")
                 .unwrap(),
@@ -1077,7 +1077,7 @@ mod tests {
             assert_eq!(
                 Position {
                     line: 1,
-                    character: 2
+                    character: 2,
                 }
                 .try_to_offset("hallo,\nneue\nwelt")
                 .unwrap(),
@@ -1086,7 +1086,7 @@ mod tests {
             assert_eq!(
                 Position {
                     line: 1,
-                    character: 2
+                    character: 2,
                 }
                 .try_to_offset("h🥕llo,\nneue\nwelt")
                 .unwrap(),
@@ -1100,34 +1100,34 @@ mod tests {
                 Position::try_from_offset(12, "hallo,\nneue\nwelt").unwrap(),
                 Position {
                     line: 2,
-                    character: 0
+                    character: 0,
                 }
             );
             assert_eq!(
                 Position::try_from_offset(12, "h🥕llo,\nneue\nwelt").unwrap(),
                 Position {
                     line: 2,
-                    character: 0
+                    character: 0,
                 }
             );
             assert_eq!(
                 Position::try_from_offset(15, "hallo,\nneue\nwelt").unwrap(),
                 Position {
                     line: 2,
-                    character: 3
+                    character: 3,
                 }
             );
             assert_eq!(
                 Position::try_from_offset(15, "h🥕llo,\nneue\nwelt").unwrap(),
                 Position {
                     line: 2,
-                    character: 3
+                    character: 3,
                 }
             );
             assert_eq!(
                 Position {
                     line: 2,
-                    character: 0
+                    character: 0,
                 }
                 .try_to_offset("hallo,\nneue\nwelt")
                 .unwrap(),
@@ -1136,7 +1136,7 @@ mod tests {
             assert_eq!(
                 Position {
                     line: 2,
-                    character: 0
+                    character: 0,
                 }
                 .try_to_offset("h🥕llo,\nneue\nwelt")
                 .unwrap(),
@@ -1145,7 +1145,7 @@ mod tests {
             assert_eq!(
                 Position {
                     line: 2,
-                    character: 3
+                    character: 3,
                 }
                 .try_to_offset("hallo,\nneue\nwelt")
                 .unwrap(),
@@ -1154,7 +1154,7 @@ mod tests {
             assert_eq!(
                 Position {
                     line: 2,
-                    character: 3
+                    character: 3,
                 }
                 .try_to_offset("h🥕llo,\nneue\nwelt")
                 .unwrap(),
@@ -1168,13 +1168,13 @@ mod tests {
                 Position::try_from_offset(16, "h🥕llo,\nneue\nwelt").unwrap(),
                 Position {
                     line: 2,
-                    character: 4
+                    character: 4,
                 }
             );
             assert_eq!(
                 Position {
                     line: 2,
-                    character: 4
+                    character: 4,
                 }
                 .try_to_offset("h🥕llo,\nneue\nwelt")
                 .unwrap(),
@@ -1187,7 +1187,7 @@ mod tests {
             assert_eq!(
                 Position {
                     line: 1,
-                    character: 0
+                    character: 0,
                 },
                 Position::try_from_offset(2, "a\n").unwrap()
             );
@@ -1195,7 +1195,7 @@ mod tests {
             assert_eq!(
                 Position {
                     line: 1,
-                    character: 0
+                    character: 0,
                 }
                 .try_to_offset("a\n")
                 .unwrap(),
@@ -1249,7 +1249,7 @@ mod tests {
             assert!(
                 Position {
                     line: 2,
-                    character: 0
+                    character: 0,
                 }
                 .try_to_offset("a")
                 .is_err()

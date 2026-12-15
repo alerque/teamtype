@@ -136,7 +136,6 @@ pub enum EditorProtocolMessageFromEditor {
 
 #[cfg(test)]
 mod test_serde {
-
     use pretty_assertions::assert_eq;
 
     use super::*;
@@ -153,7 +152,7 @@ mod test_serde {
                 payload: EditorProtocolMessageFromEditor::Open {
                     uri: "file:///tmp/file".into(),
                     content: "initial content".to_string(),
-                }
+                },
             }
         );
     }
@@ -170,7 +169,7 @@ mod test_serde {
                 payload: EditorProtocolMessageFromEditor::Open {
                     uri: "file:///tmp/file".into(),
                     content: "initial content".to_string(),
-                }
+                },
             }
         );
     }

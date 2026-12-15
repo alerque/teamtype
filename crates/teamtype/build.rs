@@ -101,8 +101,7 @@ fn derive_version_details() -> Result<&'static str> {
             let git2 = Git2Builder::all_git()?;
             Emitter::default().add_instructions(&git2)?.emit_and_set()?;
             Ok(())
-        })()
-        .map_err(|e| {
+        })().map_err(|e| {
             anyhow::anyhow!(
                 "Could not determine git version info: {e}\n\
                  Either build from a git checkout, or set VERGEN_GIT_SHA, \

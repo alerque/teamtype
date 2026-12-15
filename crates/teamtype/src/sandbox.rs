@@ -44,8 +44,7 @@ pub fn write_file(
     let parent_dir = canonical_file_path
         .parent()
         .context("Failed to get parent directory")?;
-    create_dir_all(absolute_project_dir, parent_dir)
-        .context("Failed to create parent directory")?;
+    create_dir_all(absolute_project_dir, parent_dir).context("Failed to create parent directory")?;
 
     fs::write(canonical_file_path, content)?;
     Ok(())
@@ -87,8 +86,7 @@ pub fn create_dir(absolute_project_dir: &Path, absolute_dir_path: &Path) -> Resu
     let canonical_dir_path =
         check_inside_project_dir_and_canonicalize(absolute_project_dir, absolute_dir_path)?;
     if !canonical_dir_path.exists() {
-        fs::create_dir(&canonical_dir_path)
-            .context("Unable to create directory with FS function")?;
+        fs::create_dir(&canonical_dir_path).context("Unable to create directory with FS function")?;
     }
     Ok(())
 }
@@ -214,11 +212,13 @@ pub(crate) fn ignored(
     let canonical_file_path =
         check_inside_project_dir_and_canonicalize(project_dir, absolute_file_path)?;
 
-    Ok(!enumerate_non_ignored_files(project_dir, vcs_mode)
-        .into_iter()
-        .map(|path_buf| absolute_and_canonicalized(&path_buf))
-        .collect::<Result<Vec<_>>>()?
-        .contains(&canonical_file_path))
+    Ok(
+        !enumerate_non_ignored_files(project_dir, vcs_mode)
+            .into_iter()
+            .map(|path_buf| absolute_and_canonicalized(&path_buf))
+            .collect::<Result<Vec<_>>>()?
+            .contains(&canonical_file_path),
+    )
 }
 
 fn check_inside_project_dir_and_canonicalize(project_dir: &Path, path: &Path) -> Result<PathBuf> {
@@ -293,8 +293,7 @@ mod tests {
         fs::write(
             dir.path().join("file-outside-of-project"),
             b"This is a file outside of project",
-        )
-        .expect("Failed to write file");
+        ).expect("Failed to write file");
 
         dir
     }
@@ -356,13 +355,10 @@ mod tests {
         assert!(read_file(&project_dir, &project_dir.join("a")).is_ok());
         assert!(read_file(&project_dir, &project_dir.join("dir").join("b")).is_ok());
         assert!(read_file(&project_dir, &project_dir.join("dir").join("..").join("a")).is_ok());
-        assert!(
-            read_file(
-                &project_dir,
-                &project_dir.join(".").join("dir").join(".").join("b")
-            )
-            .is_ok()
-        );
+        assert!(read_file(
+            &project_dir,
+            &project_dir.join(".").join("dir").join(".").join("b"),
+        ).is_ok());
     }
 
     #[test]
@@ -422,25 +418,17 @@ mod tests {
         let project_dir = dir.path().join("project");
 
         // Not within the project dir.
-        assert!(
-            read_file(
-                &project_dir,
-                &project_dir.join("..").join("file-outside-of-project")
-            )
-            .is_err()
-        );
+        assert!(read_file(
+            &project_dir,
+            &project_dir.join("..").join("file-outside-of-project"),
+        ).is_err());
 
         // It "starts" with the project dir, but it's not inside it.
-        assert!(
-            check_inside_project_dir_and_canonicalize(
-                &project_dir,
-                Path::new(&format!(
-                    "{}{}",
-                    project_dir.as_path().to_str().unwrap(),
-                    "2/file"
-                ))
-            )
-            .is_err()
-        );
+        assert!(check_inside_project_dir_and_canonicalize(
+            &project_dir,
+            Path::new(
+                &format!("{}{}", project_dir.as_path().to_str().unwrap(), "2/file"),
+            ),
+        ).is_err());
     }
 }

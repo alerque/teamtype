@@ -115,7 +115,9 @@ impl Document {
                     };
                     // We're not in a good position here to "reject" the sync message, so let's
                     // panic on errors.
-                    let new_text = file_text_delta.delta.apply_to(old_text).expect("If Automerge and our file cache work correctly, this delta should always apply");
+                    let new_text = file_text_delta.delta.apply_to(old_text).expect(
+                        "If Automerge and our file cache work correctly, this delta should always apply",
+                    );
                     self.files
                         .insert(file_text_delta.file_path, Content::String(new_text));
                 }
@@ -238,7 +240,9 @@ impl Document {
             self.ui
                 .log(&format!("Detected change of {file_path}. Updating."));
             debug!("Full delta of this update: {text_delta}");
-            self.apply_delta_to_doc(&text_delta, file_path).expect("Failed to apply delta to document while updating text. Probably the delta doesn't fit the document content.");
+            self.apply_delta_to_doc(&text_delta, file_path).expect(
+                "Failed to apply delta to document while updating text. Probably the delta doesn't fit the document content.",
+            );
 
             self.files.insert(
                 file_path.clone(),
