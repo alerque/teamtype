@@ -2,6 +2,7 @@
 #
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
+apfmt := require('apfmt')
 cargo := require('cargo')
 cargo-deny := require('cargo-deny')
 eslint := require('eslint')
@@ -99,7 +100,7 @@ format-nix:
 
 [group('format')]
 format-rust:
-    {{ cargo }} +nightly fmt
+    parallel '{{ apfmt }} {} | sponge {}' ::: $({{ git }} ls-files '*.rs')
 
 [group('format')]
 format-typescript:
